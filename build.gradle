@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'net.minecraftforge.gradle' version '5.1.+'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'  // FG6 required for Gradle 8.x; official 1.20.1 MDK combo
     // Correct Parchment plugin id (must be applied below ForgeGradle):
     // https://github.com/ParchmentMC/Librarian/blob/dev/docs/FORGEGRADLE.md
     id 'org.parchmentmc.librarian.forgegradle' version '1.+'
@@ -12,7 +12,7 @@ version = '1.0.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 minecraft {
-    mappings channel: 'parchment', version: '2023.12.31-1.20.1'
+    mappings channel: 'parchment', version: '2023.06.26-1.20.1'
 
     // Generated resources (e.g. from `runData`) are picked up by the main source set.
     sourceSets.main.resources {
