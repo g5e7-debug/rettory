@@ -23,8 +23,21 @@ jobs:
 
       - name: Build with Gradle
         run: |
+          set -o pipefail
           chmod +x gradlew
-          ./gradlew build --stacktrace
+          ./gradlew build --stacktrace 2>&1 | tee build.log
+
+      # On failure, commit the tail of the Gradle log to the branch so the
+      # error is visible from git itself (workflow logs may be unavailable).
+      - name: Commit build log on failure
+        if: failure() && github.event_name == 'push'
+        run: |
+          tail -n 800 build.log > build-failure.log || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f build-failure.log
+          git commit -m "ci: build failure log [skip ci]" || echo "nothing to commit"
+          git push
 
       - name: Upload mod jar artifact
         uses: actions/upload-artifact@v4
