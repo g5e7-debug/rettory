@@ -1,0 +1,59 @@
+name: Build mod jar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Build with Gradle
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew build --stacktrace 2>&1 | tee build.log
+
+      # On failure, commit the tail of the Gradle log to the branch so the
+      # error is visible from git itself (workflow logs may be unavailable).
+      - name: Commit build log on failure
+        if: failure() && github.event_name == 'push'
+        run: |
+          tail -n 800 build.log > build-failure.log || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f build-failure.log
+          git commit -m "ci: build failure log [skip ci]" || echo "nothing to commit"
+          git push
+
+      - name: Upload mod jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rettory
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      # Put the built jar at the repository root so it can be downloaded
+      # straight from the branch (in addition to the workflow artifact).
+      - name: Commit built jar to branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/arena/35bb1680-rettory'
+        run: |
+          cp build/libs/rettory-1.0.0.jar ./rettory-1.0.0.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f rettory-1.0.0.jar
+          git commit -m "chore: built rettory-1.0.0.jar [skip ci]" || echo "nothing to commit"
+          git push

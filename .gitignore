@@ -1,0 +1,23 @@
+# gradle / build output
+.gradle/
+build/
+out/
+bin/
+
+# minecraft run directories
+run/
+run-data/
+
+# ide
+.idea/
+*.iml
+.vscode/
+.eclipse/
+.classpath
+.project
+.settings/
+
+# os / misc
+.DS_Store
+Thumbs.db
+*.log
