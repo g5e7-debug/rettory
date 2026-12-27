@@ -1,20 +1,46 @@
-# Rettory
+# Rettory: Chest Highlight
 
-Rendering Mod
+Клиентский мод для **Minecraft 1.20.1** (Forge 47+) — подсвечивает сундуки сквозь стены.
 
-Advanced rendering mod for Minecraft 1.20.1 compatible with Embeddium
+## Что делает
 
-## Installation
-1. Download Forge 1.20.1
-2. Download the latest release from releases
-3. Put the JAR file in your mods folder
-4. Launch Minecraft with Forge
+- Раз в 0,5 секунды сканирует загруженные чанки в радиусе **48 блоков** от игрока.
+- Обычные и ловушечные сундуки рисует золотым контуром поверх стен (depth-тест отключён на время отрисовки линий).
+- Переключение — клавиша **H** (настраивается в «Управление») или чат-сообщение о текущем состоянии.
 
-## Building From Source
-1. Install Java 17
-2. Clone this repository
-3. Run `gradlew.bat build` (Windows) or `./gradlew build` (Linux/Mac)
-4. JAR file will be in `build/libs/`
+Мод только клиентский: на сервер его ставить не нужно.
 
-## License
+## Установка
+
+1. Установи Minecraft 1.20.1 и **Forge 1.20.1-47.2.0** (или новее из ветки 47.x).
+2. Положи собранный `rettory-1.0.0.jar` в папку `mods`.
+3. Запусти игру, в мире нажми **H**, чтобы включить/выключить подсветку.
+
+## Сборка из исходников
+
+Нужен JDK 17.
+
+```bash
+./gradlew build        # Linux/macOS
+gradlew.bat build      # Windows
+```
+
+Готовый JAR будет в `build/libs/rettory-1.0.0.jar`.
+
+Для запуска клиентской отладочной копии игры из исходников:
+
+```bash
+./gradlew runClient
+```
+
+## Структура
+
+- `src/main/java/com/rettory/Rettory.java` — точка входа мода (`@Mod("rettory")`).
+- `src/main/java/com/rettory/client/ChestHighlightClient.java` — поиск сундуков и рендер контуров.
+- `src/main/java/com/rettory/client/ClientModEvents.java` — регистрация клавиши на MOD-шине.
+- `src/main/resources/assets/rettory/lang/` — переводы клавиши (RU/EN).
+- `src/main/resources/META-INF/mods.toml` — метаданные мода.
+
+## Лицензия
+
 MIT
